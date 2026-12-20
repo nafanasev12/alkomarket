@@ -6,9 +6,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
-const dataPath = path.join(root, 'data.json');
 if (existsSync(path.join(root, '.env'))) process.loadEnvFile(path.join(root, '.env'));
+const dataPath = path.resolve(process.env.DATA_PATH || path.join(root, 'data.json'));
 const port = Number(process.env.PORT || 3000);
+const host = process.env.HOST || '127.0.0.1';
 const botToken = process.env.TELEGRAM_BOT_TOKEN || '';
 const adminToken = process.env.ADMIN_TOKEN || '';
 const requireTelegramAuth = process.env.REQUIRE_TELEGRAM_AUTH === 'true';
@@ -185,7 +186,7 @@ const server = createServer((req, res) => {
     else res.destroy();
   });
 });
-server.listen(port, () => console.log(`АлкоКарта доступна: http://localhost:${port}`));
+server.listen(port, host, () => console.log(`АлкоКарта доступна: http://localhost:${port}`));
 
 process.on('SIGINT', () => server.close(() => process.exit(0)));
 process.on('SIGTERM', () => server.close(() => process.exit(0)));
