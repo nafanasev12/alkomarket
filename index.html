@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f3f4ef" />
+    <meta name="description" content="Карта магазинов с данными сообщества. Демонстрационная версия." />
+    <title>АлкоКарта — магазины рядом</title>
+    <link rel="preconnect" href="https://tile.openstreetmap.org" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="app.js" type="module"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="АлкоКарта, на главную">
+          <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span class="brand-name">алко<span>карта</span></span>
+        </a>
+        <div class="topbar-center">
+          <span class="eyebrow">КАРТА МАГАЗИНОВ</span>
+          <strong>Москва, Россия</strong>
+        </div>
+        <button class="avatar-button" id="profileButton" aria-label="Профиль" title="Профиль">
+          <span id="avatarLetter">Г</span>
+        </button>
+      </header>
+
+      <main class="main-layout">
+        <section class="explore-panel" aria-label="Поиск и список магазинов">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow muted">ПОД ВАШИМ РЯДОМ</p>
+              <h1>Найдите свой<br /><em>магазин</em></h1>
+            </div>
+            <div class="mini-illustration" aria-hidden="true">
+              <div class="illustration-sun"></div><div class="illustration-bottle"></div>
+            </div>
+          </div>
+
+          <div class="search-field">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
+            <input id="searchInput" type="search" placeholder="Район или магазин" autocomplete="off" aria-label="Найти магазин или район" />
+            <kbd>⌘ K</kbd>
+          </div>
+
+          <div class="filter-row" role="group" aria-label="Тип напитков">
+            <button class="filter-chip active" data-filter="all">Все</button>
+            <button class="filter-chip" data-filter="beer"><span class="chip-dot beer-dot"></span> Пиво и лёгкое</button>
+            <button class="filter-chip" data-filter="strong"><span class="chip-dot strong-dot"></span> Крепкое</button>
+          </div>
+
+          <div class="list-toolbar">
+            <div>
+              <h2 id="resultsHeading">Места на карте <span id="resultCount">06</span></h2>
+              <p>Информация от местного сообщества</p>
+            </div>
+            <button id="sortButton" class="sort-button" title="Показать ближайшие магазины" aria-label="Показать ближайшие магазины">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z"></path><circle cx="12" cy="9" r="2.2"></circle></svg>
+            </button>
+          </div>
+          <div class="shop-list" id="shopList" aria-live="polite"></div>
+          <div class="list-empty hidden" id="emptyState">
+            <span class="empty-icon">⌕</span>
+            <strong>Пока ничего не нашли</strong>
+            <p>Попробуйте изменить запрос или фильтр</p>
+          </div>
+          <div class="list-footnote"><span class="status-dot"></span> Демонстрационные точки · адреса не подтверждены</div>
+        </section>
+
+        <section class="map-panel" aria-label="Карта">
+          <div class="map-topline">
+            <div class="map-label"><span class="live-dot"></span><span id="mapStatus">Москва · 6 демонстрационных точек</span></div>
+            <div class="map-actions">
+              <button class="map-control" id="locateButton" title="Показать рядом со мной" aria-label="Показать рядом со мной">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2"></circle><circle cx="12" cy="12" r="2.5"></circle><path d="M12 1.8v2.3M12 19.9v2.3M1.8 12h2.3m15.8 0h2.3"></path></svg>
+              </button>
+              <button class="map-control" id="zoomIn" title="Приблизить" aria-label="Приблизить">+</button>
+              <button class="map-control" id="zoomOut" title="Отдалить" aria-label="Отдалить">−</button>
+            </div>
+          </div>
+          <div id="map" role="application" aria-label="Интерактивная карта магазинов"></div>
+          <div class="map-legend">
+            <span><i class="legend-marker beer-legend"></i> Пиво и слабоалкогольное</span>
+            <span><i class="legend-marker strong-legend"></i> Крепкий алкоголь</span>
+          </div>
+          <button class="add-shop-button" id="addShopButton">
+            <span class="plus-icon">+</span><span>Добавить магазин</span>
+          </button>
+          <div class="legal-notice" id="legalNotice" role="status">
+            <span class="legal-icon">i</span>
+            <span id="legalText">В Москве розничная продажа алкоголя ограничена с 23:00 до 08:00. Уточняйте правила региона.</span>
+            <button id="dismissLegal" aria-label="Скрыть уведомление">×</button>
+          </div>
+          <div class="map-credit"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">Карта © OpenStreetMap</a></div>
+        </section>
+      </main>
+
+      <footer class="app-footer">
+        <span>АлкоКарта <b>·</b> Данные добавляют пользователи</span>
+        <span><a href="#about" id="aboutLink">О проекте</a><a href="#rules" id="rulesLink">Правила сообщества</a></span>
+      </footer>
+    </div>
+
+    <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+    <div class="modal-backdrop hidden" id="modalBackdrop">
+      <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <button class="modal-close" id="modalClose" aria-label="Закрыть">×</button>
+        <div id="modalContent"></div>
+      </section>
+    </div>
+    <div class="age-gate hidden" id="ageGate" role="dialog" aria-modal="true" aria-labelledby="ageTitle">
+      <div class="age-card">
+        <div class="age-mark">18<span>+</span></div>
+        <p class="eyebrow">АЛКОКАРТА</p>
+        <h2 id="ageTitle">Только для взрослых</h2>
+        <p>Сервис предназначен для совершеннолетних. Данные на карте — демонстрационные и не подтверждают наличие или продажу товаров.</p>
+        <button id="ageConfirm" class="primary-button">Мне есть 18 лет</button>
+        <small>Продолжая, вы подтверждаете, что вам исполнилось 18 лет.</small>
+      </div>
+    </div>
+  </body>
+</html>

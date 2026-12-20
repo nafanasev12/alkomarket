@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f3f4ef" />
+    <title>АлкоКарта — модерация</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="admin.css" />
+    <script src="admin.js" type="module"></script>
+  </head>
+  <body>
+    <div class="app-shell admin-shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="На главную"><span class="brand-mark"><span></span><span></span><span></span></span><span class="brand-name">алко<span>карта</span></span></a>
+        <div class="topbar-center"><span class="eyebrow">РАБОЧЕЕ МЕСТО</span><strong>Модерация сообщества</strong></div>
+        <a class="back-link" href="/">← К карте</a>
+      </header>
+      <main class="admin-main">
+        <section class="admin-intro"><p class="eyebrow">ПРОВЕРКА ДАННЫХ</p><h1>Очередь сообщества</h1><p>Новые магазины и отзывы появляются публично только после проверки.</p></section>
+        <section class="admin-auth" id="authCard">
+          <div><strong>Ключ модератора</strong><p>Ключ хранится только в памяти текущей вкладки и отправляется вашему серверу.</p></div>
+          <form id="adminLogin"><input id="adminToken" type="password" autocomplete="current-password" placeholder="Введите ключ из настроек сервера" required><button class="primary-button" type="submit">Открыть очередь</button></form>
+          <p class="admin-error hidden" id="authError"></p>
+        </section>
+        <div class="queue-content hidden" id="queueContent">
+          <div class="queue-heading"><h2>Магазины <span id="shopCount">0</span></h2><button class="secondary-button" id="refreshQueue">Обновить</button></div>
+          <div class="queue-list" id="shopQueue"></div>
+          <div class="queue-heading"><h2>Отзывы <span id="reviewCount">0</span></h2></div>
+          <div class="queue-list" id="reviewQueue"></div>
+        </div>
+        <div class="admin-empty hidden" id="emptyQueue">Очередь пока пуста.</div>
+      </main>
+    </div>
+    <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+  </body>
+</html>
