@@ -19,6 +19,10 @@ const mimeTypes = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; char
 const publicFiles = new Map([
   ['/', 'index.html'], ['/index.html', 'index.html'], ['/app.js', 'app.js'], ['/styles.css', 'styles.css'],
   ['/admin.html', 'admin.html'], ['/admin.js', 'admin.js'], ['/admin.css', 'admin.css'],
+  ['/vendor/leaflet/leaflet.js', 'vendor/leaflet/leaflet.js'], ['/vendor/leaflet/leaflet.css', 'vendor/leaflet/leaflet.css'],
+  ['/vendor/leaflet/images/layers-2x.png', 'vendor/leaflet/images/layers-2x.png'], ['/vendor/leaflet/images/layers.png', 'vendor/leaflet/images/layers.png'],
+  ['/vendor/leaflet/images/marker-icon-2x.png', 'vendor/leaflet/images/marker-icon-2x.png'], ['/vendor/leaflet/images/marker-icon.png', 'vendor/leaflet/images/marker-icon.png'],
+  ['/vendor/leaflet/images/marker-shadow.png', 'vendor/leaflet/images/marker-shadow.png'], ['/vendor/leaflet/LICENSE', 'vendor/leaflet/LICENSE'],
 ]);
 
 async function loadData() {
@@ -108,7 +112,7 @@ function securityHeaders(res) {
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('X-Frame-Options', 'SAMEORIGIN');
   res.setHeader('Permissions-Policy', 'geolocation=(self)');
-  res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' https://telegram.org https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.tile.openstreetmap.org; connect-src 'self' https://*.tile.openstreetmap.org; frame-ancestors 'self'; base-uri 'self'; form-action 'self'");
+  res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' https://telegram.org; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://*.tile.openstreetmap.org; connect-src 'self' https://*.tile.openstreetmap.org; frame-ancestors 'self'; base-uri 'self'; form-action 'self'");
 }
 async function handler(req, res) {
   securityHeaders(res);
